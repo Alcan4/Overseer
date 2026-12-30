@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+packages/
+__pycache__/

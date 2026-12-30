@@ -1,0 +1,9 @@
+{
+  "name": "Overseer",
+  "version_number": "1.2.0",
+  "website_url": "",
+  "description": "Little one-eyed minions run your base: they feed fires, smelt, cook, brew, craft, farm, repair and sort your chests, and go on expeditions for loot. A base report shows what needs doing. Every feature can be switched off.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2333"
+  ]
+}

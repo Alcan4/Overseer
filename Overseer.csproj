@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Overseer</AssemblyName>
+    <RootNamespace>Overseer</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <!-- Required: emits SkipVerification, without which Mono blocks calls to private game methods
+         (MethodAccessException on Localization.AddWord). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>1.2.0</Version>
+    <Authors>Alcan</Authors>
+    <Description>Little one-eyed minions run your base: they feed fires, smelt, cook, brew, craft, farm, repair and sort your chests, and go on expeditions for loot.</Description>
+    <NuGetAudit>false</NuGetAudit>
+    <!-- No debug info in the DLL that ships: it would hold the paths of the PC it was built on. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <MergeDebugInfo>true</MergeDebugInfo>
+    <MergeDebugInfo Condition="'$(Configuration)' == 'Release'">false</MergeDebugInfo>
+    <!-- The game's and BepInEx's DLLs, in a Dependencies folder beside the repo or one further up. -p:ValheimDependencies=... names another. -->
+    <ValheimDependencies Condition="'$(ValheimDependencies)' == '' And Exists('$(MSBuildThisFileDirectory)..\Dependencies')">$(MSBuildThisFileDirectory)..\Dependencies</ValheimDependencies>
+    <ValheimDependencies Condition="'$(ValheimDependencies)' == ''">$(MSBuildThisFileDirectory)..\..\Dependencies</ValheimDependencies>
+    <PublicizedAssemblies>$(ValheimDependencies)\publicized_assemblies</PublicizedAssemblies>
+    <BepInExCore>$(ValheimDependencies)\Dev Build Resources\BepInEx\core</BepInExCore>
+    <!-- Real (non-publicized) game assemblies, only used by ILRepack to resolve references. -->
+    <ValheimManaged Condition="'$(ValheimManaged)' == ''">D:\SteamLibrary\steamapps\common\Valheim - Dev\valheim_Data\Managed</ValheimManaged>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="translations\*.yml" />
+    <!-- The Overseer piece, built as models/README.md says; PieceManager loads it as Overseer.assets.overseer. -->
+    <EmbeddedResource Include="assets\overseer" />
+    <!-- The hats without a station, written by models/build_minion.py. -->
+    <EmbeddedResource Include="assets\hats" />
+    <!-- The guild's ledger, its own four adventurers and the ledger's picture, written by models/build_ledger.py. -->
+    <EmbeddedResource Include="assets\guild_*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Unity-side bundle builder and its models; not part of the mod. -->
+    <Compile Remove="models\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.40" PrivateAssets="all" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(PublicizedAssemblies)\assembly_utils_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_guiutils"><HintPath>$(PublicizedAssemblies)\assembly_guiutils_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(PublicizedAssemblies)\assembly_valheim_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(PublicizedAssemblies)\UnityEngine_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.CoreModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.PhysicsModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.InputLegacyModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(PublicizedAssemblies)\UnityEngine.UI_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.UIModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(PublicizedAssemblies)\Unity.TextMeshPro_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.AssetBundleModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AIModule"><HintPath>$(ValheimManaged)\UnityEngine.AIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.AnimationModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.IMGUIModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.ParticleSystemModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(PublicizedAssemblies)\UnityEngine.TextRenderingModule_publicized.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Splatform"><HintPath>$(ValheimManaged)\Splatform.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="ServerSync"><HintPath>$(ValheimDependencies)\libs\ServerSync.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

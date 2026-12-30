@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Merges ServerSync and YamlDotNet into Overseer.dll so the mod stays a single file with no extra dependency. -->
+  <Target Name="ILRepacker" AfterTargets="Build">
+    <ItemGroup>
+      <InputAssemblies Include="$(TargetPath)" />
+      <InputAssemblies Include="$(ValheimDependencies)\libs\ServerSync.dll" />
+      <InputAssemblies Include="$(PkgYamlDotNet)\lib\net47\YamlDotNet.dll" />
+      <LibraryPaths Include="$(ValheimManaged)" />
+      <LibraryPaths Include="$(PublicizedAssemblies)" />
+      <LibraryPaths Include="$(BepInExCore)" />
+    </ItemGroup>
+    <ILRepack Parallel="true"
+              DebugInfo="$(MergeDebugInfo)"
+              Internalize="true"
+              InputAssemblies="@(InputAssemblies)"
+              LibraryPath="@(LibraryPaths)"
+              TargetKind="SameAsPrimaryAssembly"
+              OutputFile="$(TargetPath)" />
+  </Target>
+</Project>
