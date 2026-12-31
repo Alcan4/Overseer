@@ -6,6 +6,7 @@
   smelter, flour from the windmill to the table, dough from the table into the oven. Only the rest goes into a chest. The
   setting **Straight To The Next Job** switches it off.
 - Harvesting takes less time in a single frame: what a minion picks falls as one stack, a moment after it is picked.
+- Fixed: leaving the world in the moment a minion harvests could keep the crop from being sown again and write errors into the log.
 - Opening the guild window and the report, and parties coming home, cause less of a hitch.
 - The server and every player need this version.
 

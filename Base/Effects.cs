@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using UnityEngine;
 
 namespace Overseer.Base;
@@ -92,6 +93,13 @@ internal static class Effects
     public static void Tick()
     {
         if ((queue.Count == 0 && work.Count == 0) || Time.frameCount - frame < 2) return;
+        if (!Alive)
+        {
+            queue.Clear();
+            work.Clear();
+            return;
+        }
+
         frame = Time.frameCount;
         if (work.Count > 0)
         {
@@ -102,4 +110,32 @@ internal static class Effects
 
         queue.Dequeue()();
     }
+
+    /// <summary>While a world closes there are still frames to come, in which nothing can be made any more.</summary>
+    private static bool Alive => Game.instance != null && ZNetScene.instance != null && ZNetScene.instance.enabled;
+
+    /// <summary>The world is about to be saved and closed: a harvest that was still to fall and be sown again does so now. The sparks don't matter any more.</summary>
+    internal static void Finish()
+    {
+        queue.Clear();
+        while (work.Count > 0)
+        {
+            (ZNetScene world, System.Action what) = work.Dequeue();
+            if (!Alive || world != ZNetScene.instance) continue;
+            try
+            {
+                what();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e); // the world has to be saved all the same
+            }
+        }
+    }
+}
+
+[HarmonyPatch(typeof(Game), nameof(Game.Shutdown))]
+internal static class EffectsOnLeaving
+{
+    private static void Prefix() => Effects.Finish();
 }
